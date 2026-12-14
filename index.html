@@ -1,304 +1,401 @@
 <!DOCTYPE html>
 <html lang="ru">
-    <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>гешенке</title>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-    <style>
-        *{box-sizing:border-box;margin:0;padding:0}
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>гешенке</title>
+<meta name="theme-color" content="#ffffff" id="theme-meta" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@200..500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#ffffff;
+    --ink:#111111;
+    --muted:#737373;
+    --line:#eaeaea;
+    --surface:#f5f5f5;
+    --letter-bg:rgba(255,255,255,.96);
+    --accent:#ff2d55;
+    --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Geist",system-ui,sans-serif;
+  }
+  [data-theme="dark"]{
+    --bg:#000000;
+    --ink:#ffffff;
+    --muted:#787878;
+    --line:#1f1f1f;
+    --surface:#121212;
+    --letter-bg:rgba(0,0,0,.96);
+    --accent:#ff375f;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{height:100%;scroll-behavior:smooth;background:var(--bg);transition:background .25s ease}
+  body{
+    min-height:100%;
+    font-family:var(--font);
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    letter-spacing:-.012em;
+    overflow-x:hidden;
+    transition:background .25s ease,color .25s ease;
+  }
 
-        html,body{height:100%;overflow-x:hidden}
+  .page{
+    max-width:1080px;margin:0 auto;
+    min-height:100vh;min-height:100dvh;
+    padding:28px clamp(20px,5vw,56px) 32px;
+    display:grid;grid-template-rows:auto 1fr auto;
+  }
 
-        body{
-            font-family:'Inter',sans-serif;
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            background:linear-gradient(135deg,#ffd6ea,#ffeaf5);
-            color:#2b2b2b;
-            padding:20px;
-        }
+  /* header */
+  .meta{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-size:13px;color:var(--muted);
+  }
+  .theme-btn{
+    border:none;background:none;padding:4px;
+    color:var(--muted);cursor:pointer;
+    display:grid;place-items:center;
+    transition:color .2s,transform .15s;
+  }
+  .theme-btn:hover{color:var(--ink)}
+  .theme-btn:active{transform:scale(.92)}
+  .theme-btn svg{width:16px;height:16px}
+  .theme-btn .icon-sun{display:none}
+  [data-theme="dark"] .theme-btn .icon-moon{display:none}
+  [data-theme="dark"] .theme-btn .icon-sun{display:block}
 
-        .a-bg{
-            position:fixed;
-            inset:0;
-            pointer-events:none;
-            overflow:hidden;
-            z-index:0;
-        }
+  /* main hero */
+  main{align-self:center;padding:clamp(28px,4vw,48px) 0}
 
-        .falling-a{
-            position:absolute;
-            color:#ff6cab;
-            opacity:0.07;
-            animation:fall linear forwards;
-            user-select:none;
-        }
+  .eyebrow{font-size:15px;color:var(--muted);margin-bottom:16px}
+  .eyebrow em{font-style:normal;color:var(--accent)}
 
-        @keyframes fall{
-            0%{transform:translateY(-10vh)}
-            100%{transform:translateY(110vh)}
-        }
+  .hero{display:flex;align-items:flex-end;gap:clamp(14px,2.2vw,24px);flex-wrap:wrap}
+  .days{
+    font-weight:200;
+    font-size:clamp(104px,19vw,232px);
+    line-height:.82;letter-spacing:-.055em;
+    font-variant-numeric:tabular-nums;
+    margin-left:-.05em;
+  }
+  .days-label{padding-bottom:.4em;font-size:clamp(18px,2vw,22px);line-height:1.25;font-weight:400}
+  .days-label span{display:block;color:var(--accent)}
 
-        .blur-bg{
-            position:fixed;
-            left:50%;
-            top:50%;
-            width:700px;
-            height:700px;
-            transform:translate(-50%,-50%);
-            background:radial-gradient(circle,#ff9ac9,transparent 70%);
-            filter:blur(140px);
-            animation:float 12s ease-in-out infinite;
-            z-index:0;
-        }
+  .live{
+    margin-top:24px;display:flex;align-items:center;gap:10px;
+    font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .live .dot{
+    width:6px;height:6px;border-radius:50%;background:var(--accent);flex-shrink:0;
+    animation:breath 3.2s ease-in-out infinite;
+  }
+  @keyframes breath{0%,100%{opacity:1}50%{opacity:.3}}
+  .live .val{color:var(--ink)}
 
-        @keyframes float{
-            0%{transform:translate(-55%,-55%)}
-            50%{transform:translate(-45%,-45%)}
-            100%{transform:translate(-55%,-55%)}
-        }
+  /* hairline stats */
+  .stats{
+    margin-top:clamp(32px,4.5vw,48px);
+    display:grid;grid-template-columns:repeat(3,1fr);
+    border-top:1px solid var(--line);
+  }
+  .stat{padding:18px 20px 0 0}
+  .stat + .stat{padding-left:20px;border-left:1px solid var(--line)}
+  .stat .n{font-weight:200;font-size:clamp(30px,3.8vw,42px);line-height:1;letter-spacing:-.03em}
+  .stat .l{margin-top:6px;font-size:14px;color:var(--muted)}
 
-        .container{
-            position:relative;
-            z-index:2;
-            width:100%;
-            max-width:880px;
-            backdrop-filter:blur(25px);
-            background:rgba(255,255,255,0.65);
-            border-radius:28px;
-            padding:48px 44px;
-            box-shadow:0 20px 60px rgba(255,105,180,0.15);
-            text-align:center;
-            animation:fade 1.5s ease;
-        }
+  /* milestone line (no extra divider) */
+  .progress-wrap{margin-top:clamp(28px,4vw,40px)}
+  .progress-meta{
+    display:flex;justify-content:space-between;align-items:baseline;gap:12px;
+    font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;
+  }
+  .progress-meta b{font-weight:400;color:var(--ink)}
+  .progress-track{
+    margin-top:10px;height:2px;width:100%;
+    background:var(--line);border-radius:2px;overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;width:0;background:var(--accent);border-radius:2px;
+    transition:width 1s cubic-bezier(.16,1,.3,1);
+  }
 
-        @keyframes fade{
-            from{opacity:0;transform:translateY(20px)}
-            to{opacity:1;transform:translateY(0)}
-        }
+  /* quiet note */
+  .note-row{
+    margin-top:clamp(26px,3.5vw,36px);
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;
+  }
+  .note-text{
+    font-weight:300;font-size:clamp(19px,2.2vw,23px);line-height:1.35;letter-spacing:-.02em;
+    max-width:640px;
+    transition:opacity .22s ease,transform .22s ease;
+  }
+  .note-text.swap{opacity:0;transform:translateY(4px)}
+  .text-btn{
+    background:none;border:none;padding:4px 0;
+    font:400 13px var(--font);color:var(--muted);cursor:pointer;
+    transition:color .2s;
+  }
+  .text-btn:hover{color:var(--ink)}
 
-        h1{font-weight:600;font-size:42px;margin-bottom:10px}
+  /* primary action */
+  .actions{margin-top:30px}
+  .btn{
+    display:inline-flex;align-items:center;gap:12px;
+    padding:14px 22px 14px 24px;border-radius:999px;border:1px solid var(--ink);
+    background:var(--ink);color:var(--bg);
+    font:400 15px var(--font);cursor:pointer;
+    transition:background .2s,color .2s,transform .15s;
+  }
+  .btn svg{width:15px;height:15px;transition:transform .2s}
+  .btn:hover{background:transparent;color:var(--ink)}
+  .btn:hover svg{transform:translateX(3px)}
+  .btn:active{transform:scale(.98)}
 
-        .subtitle{opacity:.6;margin-bottom:26px}
+  /* footer */
+  footer{
+    display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    padding-top:18px;border-top:1px solid var(--line);
+    font-size:13px;color:var(--muted);
+  }
+  footer b{font-weight:400;font-size:14px;color:var(--ink)}
 
-        .time-counter{font-size:16px;opacity:.7;margin-bottom:34px}
+  /* letter modal */
+  .letter{
+    position:fixed;inset:0;z-index:20;
+    display:grid;grid-template-rows:auto 1fr;
+    padding:28px clamp(20px,5vw,56px);
+    background:var(--letter-bg);
+    backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease;
+  }
+  .letter.show{opacity:1;visibility:visible}
+  .letter-top{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);max-width:1080px;width:100%;margin:0 auto}
+  .close{background:none;border:none;font:400 13px var(--font);color:var(--ink);cursor:pointer;display:flex;align-items:center;gap:8px;transition:color .2s}
+  .close:hover{color:var(--accent)}
+  .letter-body{align-self:center;max-width:740px;margin:0 auto;width:100%}
+  .letter-body p{
+    font-weight:200;font-size:clamp(30px,5vw,56px);line-height:1.15;letter-spacing:-.035em;
+    opacity:0;transform:translateY(10px);
+    transition:opacity .55s cubic-bezier(.16,1,.3,1) .08s,transform .55s cubic-bezier(.16,1,.3,1) .08s;
+  }
+  .letter.show .letter-body p{opacity:1;transform:none}
 
-        .stats{
-            display:grid;
-            grid-template-columns:repeat(2,minmax(0,1fr));
-            gap:20px;
-        }
+  @media (max-width:640px){
+    .stats{grid-template-columns:1fr;border-top:none}
+    .stat,.stat + .stat{padding:12px 0;border-left:none;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline}
+    .stat .l{margin:0}
+    .btn{width:100%;justify-content:space-between}
+    footer{flex-direction:column;gap:4px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="meta">
+    <span>21.02.2026 — ∞</span>
+    <button class="theme-btn" id="theme-toggle" aria-label="Переключить тему" title="Сменить тему">
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+  </header>
 
-        .card{
-            background:white;
-            padding:26px;
-            border-radius:18px;
-            box-shadow:0 10px 25px rgba(0,0,0,0.05);
-            transition:.35s;
-        }
+  <main>
+    <div class="eyebrow">Всё <em>началось</em> 21 февраля и будет длиться вечность</div>
 
-        .card:hover{transform:translateY(-6px) scale(1.02);box-shadow:0 15px 35px rgba(0,0,0,0.08)}
+    <div class="hero">
+      <div class="days" id="days">0</div>
+      <div class="days-label">дней<span>вместе</span></div>
+    </div>
 
-        .number{
-            font-size:34px;
-            font-weight:600;
-            background:linear-gradient(90deg,#ff6cab,#ff9ac9);
-            -webkit-background-clip:text;
-            -webkit-text-fill-color:transparent;
-        }
+    <div class="live">
+      <span class="dot"></span>
+      <div>и ещё <span class="val" id="clock">00:00:00</span></div>
+    </div>
 
-        .label{margin-top:8px;font-size:14px;opacity:.6}
+    <div class="stats">
+      <div class="stat"><div class="n">∞</div><div class="l">поцелуев</div></div>
+      <div class="stat"><div class="n">∞</div><div class="l">романтики</div></div>
+      <div class="stat"><div class="n">∞</div><div class="l">осталось быть вместе</div></div>
+    </div>
 
-        .secret-btn{
-            margin-top:26px;
-            padding:12px 22px;
-            border-radius:20px;
-            border:none;
-            background:linear-gradient(90deg,#ff6cab,#ff9ac9);
-            color:white;
-            font-weight:500;
-            cursor:pointer;
-            transition:.3s;
-        }
+    <div class="progress-wrap">
+      <div class="progress-meta">
+        <span><b id="ms-label">До 100 дней</b></span>
+        <span id="ms-left">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="ms-fill"></div></div>
+    </div>
 
-        .secret-btn:hover{transform:scale(1.05)}
+    <div class="note-row">
+      <div class="note-text" id="note-text">С тобой спокойно.</div>
+      <button class="text-btn" id="note-next">дальше →</button>
+    </div>
 
-        .footer{margin-top:34px;font-size:14px;opacity:.6}
+    <div class="actions">
+      <button class="btn" id="open">
+        Открыть письмо
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8h12M9 3l5 5-5 5"/></svg>
+      </button>
+    </div>
+  </main>
 
-        .letter-overlay{
-            position:fixed;
-            inset:0;
-            background:rgba(255,255,255,0.9);
-            backdrop-filter:blur(20px);
-            display:flex;
-            align-items:center;
-            justify-content:center;
-            flex-direction:column;
-            text-align:center;
-            padding:40px 24px;
-            opacity:0;
-            pointer-events:none;
-            transition:.6s;
-            z-index:5;
-        }
+  <footer>
+    <b>Каждый день с тобой — мой любимый</b>
+    <span>21.02</span>
+  </footer>
+</div>
 
-        .letter-overlay.show{opacity:1;pointer-events:auto}
+<div class="letter" id="letter" aria-hidden="true">
+  <div class="letter-top">
+    <span>гешенке</span>
+    <button class="close" id="close">Закрыть
+      <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="1.4"><path d="M1 1l10 10M11 1L1 11"/></svg>
+    </button>
+  </div>
+  <div class="letter-body">
+    <p>Люблю тебя, моя любимая девочка. Ты&nbsp;самая лучшая.</p>
+  </div>
+</div>
 
-        .letter{max-width:600px;font-size:18px;line-height:1.6;margin-bottom:30px}
+<script>
+  const start = new Date("2026-02-21T20:47:00");
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
 
-        .close-btn{
-            padding:10px 18px;
-            border:none;
-            border-radius:16px;
-            background:#ff9ac9;
-            color:white;
-            cursor:pointer;
-        }
+  const store = {
+    get(k){ try { return localStorage.getItem(k); } catch { return null; } },
+    set(k, v){ try { localStorage.setItem(k, String(v)); } catch {} }
+  };
 
-        @media (max-width:900px){
-            .container{padding:40px 32px}
-        }
+  /* white / AMOLED black theme */
+  const root = document.documentElement;
+  const themeMeta = $("theme-meta");
+  function applyTheme(t){
+    if (t === "dark") root.setAttribute("data-theme", "dark");
+    else root.removeAttribute("data-theme");
+    themeMeta.setAttribute("content", t === "dark" ? "#000000" : "#ffffff");
+  }
+  let currentTheme = store.get("alisa_theme") || "light";
+  applyTheme(currentTheme);
 
-        @media (max-width:700px){
-            body{align-items:flex-start;padding:16px}
-            .container{padding:28px 22px;border-radius:22px}
-            h1{font-size:30px}
-            .subtitle{font-size:14px;margin-bottom:20px}
-            .time-counter{font-size:14px;margin-bottom:26px}
-            .stats{grid-template-columns:1fr;gap:16px}
-            .card{padding:22px}
-            .number{font-size:28px}
-            .label{font-size:13px}
-            .secret-btn{width:100%;margin-top:22px}
-            .footer{font-size:13px;margin-top:24px}
-            .letter{font-size:16px}
-        }
+  $("theme-toggle").addEventListener("click", () => {
+    currentTheme = currentTheme === "dark" ? "light" : "dark";
+    applyTheme(currentTheme);
+    store.set("alisa_theme", currentTheme);
+  });
 
-        @media (max-width:380px){
-            h1{font-size:26px}
-            .number{font-size:24px}
-        }
+  /* live clock */
+  function tick(){
+    const d = Math.max(0, Date.now() - start);
+    $("clock").textContent = `${pad(Math.floor(d / 36e5) % 24)}:${pad(Math.floor(d / 6e4) % 60)}:${pad(Math.floor(d / 1e3) % 60)}`;
+  }
+  tick();
+  setInterval(tick, 1000);
 
-    </style>
-    </head>
+  /* days counter */
+  const daysNow = Math.max(0, Math.floor((Date.now() - start) / 864e5));
+  $("days").textContent = daysNow;
+  (function countDays(){
+    if (!daysNow) return;
+    const el = $("days"), dur = 900, t0 = performance.now();
+    (function step(t){
+      const p = Math.min(1, Math.max(0, (t - t0) / dur));
+      el.textContent = Math.round(daysNow * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  })();
 
-    <body>
-        <div class="a-bg" id="a-bg"></div>
-        <div class="blur-bg"></div>
+  /* infinite dynamic milestone (round days + exact calendar anniversaries) */
+  function decl(n, one, few, many){
+    const m10 = n % 10, m100 = n % 100;
+    if (m10 === 1 && m100 !== 11) return one;
+    if (m10 >= 2 && m10 <= 4 && (m100 < 12 || m100 > 14)) return few;
+    return many;
+  }
 
-        <div class="container">
+  function buildMilestones(nowMs){
+    const list = [{ time: start.getTime(), label: "начала" }];
+    const approxDays = Math.max(0, (nowMs - start.getTime()) / 864e5);
+    const maxDays = Math.max(1200, Math.ceil((approxDays + 800) / 500) * 500);
 
-        <h1>Всё началось</h1>
-        <div class="subtitle">21.02 и будет длиться вечность</div>
+    const early = [30, 50, 100, 150, 200, 300, 500];
+    for (const d of early){
+      list.push({ time: start.getTime() + d * 864e5, label: `${d} дней` });
+    }
+    for (let d = 1000; d <= maxDays; d += 500){
+      list.push({ time: start.getTime() + d * 864e5, label: `${d.toLocaleString("ru-RU")} дней` });
+    }
 
-        <div class="time-counter" id="time-counter"></div>
+    const maxYears = Math.max(3, Math.ceil(maxDays / 365) + 1);
+    for (let y = 1; y <= maxYears; y++){
+      const dt = new Date(start);
+      dt.setFullYear(start.getFullYear() + y);
+      const yWord = (y % 10 === 1 && y % 100 !== 11) ? "года" : "лет";
+      list.push({ time: dt.getTime(), label: `${y} ${yWord}` });
+    }
 
-        <div class="stats">
+    list.sort((a, b) => a.time - b.time);
+    return list;
+  }
 
-        <div class="card">
-        <div class="number" id="days-together">0</div>
-        <div class="label">дней вместе</div>
-        </div>
+  function updateMilestone(){
+    const now = Date.now();
+    const list = buildMilestones(now);
+    const nextIdx = list.findIndex(m => m.time > now);
+    const next = list[nextIdx] || list[list.length - 1];
+    const prev = list[Math.max(0, nextIdx - 1)];
 
-        <div class="card">
-        <div class="number">∞</div>
-        <div class="label">поцелуев</div>
-        </div>
+    const span = Math.max(1, next.time - prev.time);
+    const pct = Math.min(100, Math.max(0, ((now - prev.time) / span) * 100));
+    const remMs = Math.max(0, next.time - now);
+    const remDays = Math.floor(remMs / 864e5);
+    const remHours = Math.max(1, Math.ceil(remMs / 36e5));
 
-        <div class="card">
-        <div class="number">∞</div>
-        <div class="label">романтики</div>
-        </div>
+    const leftText = remDays >= 1
+      ? `осталось ${remDays} ${decl(remDays, "день", "дня", "дней")}`
+      : `осталось ${remHours} ${decl(remHours, "час", "часа", "часов")}`;
 
-        <div class="card">
-        <div class="number">∞</div>
-        <div class="label">осталось быть вместе</div>
-        </div>
+    $("ms-label").textContent = `До ${next.label}`;
+    $("ms-left").textContent = `${leftText} · ${Math.floor(pct)}%`;
+    $("ms-fill").style.width = `${pct}%`;
+  }
+  updateMilestone();
+  setInterval(updateMilestone, 60000);
 
-        </div>
+  /* short notes */
+  const notes = [
+    "С тобой спокойно.",
+    "Люблю, когда ты смеёшься.",
+    "ты попа мая",
+    "Ты делаешь обычные дни особенными.",
+    "С тобой хочется делиться всем.",
+    "Просто рад, что ты есть."
+  ];
+  let nIdx = 0;
+  $("note-next").addEventListener("click", () => {
+    const el = $("note-text");
+    el.classList.add("swap");
+    setTimeout(() => {
+      nIdx = (nIdx + 1) % notes.length;
+      el.textContent = notes[nIdx];
+      el.classList.remove("swap");
+    }, 200);
+  });
 
-        <button class="secret-btn" id="open-letter">💌 гешенке</button>
-
-        <div class="footer">Каждый день с тобой - мой любимый</div>
-
-        </div>
-
-        <div class="letter-overlay" id="letter">
-
-        <div class="letter">
-            Люблю тебя моя любимая девочка ты самая лучшая ❤️
-        </div>
-
-        <button class="close-btn" id="close-letter">закрыть</button>
-
-        </div>
-
-        <script>
-            const startDate=new Date("2026-02-21T20:47:00");
-
-            function calculateDays(){
-                const now=new Date();
-                const diff=now-startDate;
-                return Math.floor(diff/(1000*60*60*24));
-            }
-
-            function animateDays(){
-                const daysTogether=calculateDays();
-                const displayElement=document.getElementById("days-together");
-                let currentDay=0;
-                const duration=1500;
-                const stepTime=Math.abs(Math.floor(duration/Math.max(daysTogether,1)));
-                const timer=setInterval(()=>{
-                    currentDay+=1;
-                    displayElement.innerText=currentDay;
-                    if(currentDay>=daysTogether){
-                        clearInterval(timer);
-                        displayElement.innerText=daysTogether;
-                    }   
-                },stepTime);
-            }
-
-            animateDays();
-
-            function updateTime(){
-                const now=new Date();
-                const diff=now-startDate;
-                const days=Math.floor(diff/(1000*60*60*24));
-                const hours=Math.floor((diff/(1000*60*60))%24);
-                const minutes=Math.floor((diff/(1000*60))%60);
-                const seconds=Math.floor((diff/1000)%60);
-
-                document.getElementById("time-counter").innerText=`${days} дней ${hours} часов ${minutes} минут ${seconds} секунд`;
-            }
-
-            setInterval(updateTime,1000);
-            updateTime();
-
-            const openBtn=document.getElementById("open-letter");
-            const letter=document.getElementById("letter");
-            const closeBtn=document.getElementById("close-letter");
-
-            openBtn.onclick=()=>letter.classList.add("show");
-            closeBtn.onclick=()=>letter.classList.remove("show");
-
-            function createFallingA(){
-                const container=document.getElementById("a-bg");
-                const el=document.createElement("div");
-                el.className="falling-a";
-                el.innerText="A";
-                el.style.left=Math.random()*100+"vw";
-                el.style.fontSize=18+Math.random()*70+"px";
-                const duration=5+Math.random()*6;
-                el.style.animationDuration=duration+"s";
-                container.appendChild(el);
-                setTimeout(()=>el.remove(),duration*1000);
-            }
-
-            setInterval(createFallingA,140);
-
-        </script>
-
-    </body>
+  /* letter modal */
+  const letter = $("letter");
+  const toggleLetter = s => {
+    letter.classList.toggle("show", s);
+    letter.setAttribute("aria-hidden", String(!s));
+  };
+  $("open").addEventListener("click", () => toggleLetter(true));
+  $("close").addEventListener("click", () => toggleLetter(false));
+  addEventListener("keydown", e => { if (e.key === "Escape") toggleLetter(false); });
+</script>
+</body>
 </html>
